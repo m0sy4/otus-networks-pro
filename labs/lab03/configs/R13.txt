@@ -1,0 +1,109 @@
+! Cisco IOS 15.4 — R13 — effective running-config (2026-11-10)
+! Normalized from the provided show running-config output:
+! only IOS-generated empty delimiters, prompts and timestamps omitted.
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R13
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+no ip domain lookup
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+!
+multilink bundle-name authenticated
+!
+redundancy
+!
+interface Loopback0
+ ip address 10.255.0.13 255.255.255.255
+ ipv6 address 2001:DB8:1000:FF::13/128
+ ipv6 ospf 1 area 10
+!
+interface Ethernet0/0
+ description TRUNK_TO_SW5_E1/0
+ no ip address
+!
+interface Ethernet0/0.102
+ description GW_VPC7_VLAN102
+ encapsulation dot1Q 102
+ ip address 10.100.2.1 255.255.255.0
+ ipv6 address 2001:DB8:1000:102::1/64
+ ipv6 ospf 1 area 10
+!
+interface Ethernet0/1
+ description TO_R12_E0/1_VIA_VLAN901
+ ip address 10.0.0.94 255.255.255.252
+ ipv6 address 2001:DB8:1000:5::13/64
+ ipv6 ospf 1 area 10
+!
+interface Ethernet0/2
+ description TO_R15_E0/0
+ ip address 10.0.0.5 255.255.255.252
+ ipv6 address 2001:DB8:1000:2::13/64
+ ipv6 ospf 1 area 10
+!
+interface Ethernet0/3
+ description TO_R14_E0/1
+ ip address 10.0.0.9 255.255.255.252
+ ipv6 address 2001:DB8:1000:3::13/64
+ ipv6 ospf 1 area 10
+!
+interface Ethernet1/0
+ no ip address
+ shutdown
+!
+interface Ethernet1/1
+ no ip address
+ shutdown
+!
+interface Ethernet1/2
+ no ip address
+ shutdown
+!
+interface Ethernet1/3
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 10.255.0.13
+ passive-interface default
+ no passive-interface Ethernet0/1
+ no passive-interface Ethernet0/2
+ no passive-interface Ethernet0/3
+ network 10.0.0.4 0.0.0.3 area 10
+ network 10.0.0.8 0.0.0.3 area 10
+ network 10.0.0.92 0.0.0.3 area 10
+ network 10.100.2.0 0.0.0.255 area 10
+ network 10.255.0.13 0.0.0.0 area 10
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ipv6 router ospf 1
+ router-id 10.255.0.13
+ passive-interface default
+ no passive-interface Ethernet0/1
+ no passive-interface Ethernet0/2
+ no passive-interface Ethernet0/3
+!
+control-plane
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+end
