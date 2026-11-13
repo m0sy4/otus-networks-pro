@@ -1,0 +1,100 @@
+! Cisco IOS 15.4 — R26 — effective running-config (2026-11-12)
+! Normalized from the provided show running-config output:
+! only IOS-generated empty delimiters, prompts and timestamps omitted.
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R26
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+no ip domain lookup
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+!
+multilink bundle-name authenticated
+!
+redundancy
+!
+interface Loopback0
+ ip address 10.255.0.26 255.255.255.255
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:2000:FF::26/128
+ ipv6 router isis TRIADA
+!
+interface Ethernet0/0
+ description TO_R24_E0/1
+ ip address 10.0.0.58 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:2000:56::26/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+!
+interface Ethernet0/1
+ description TO_R28_E0/0
+ ip address 10.0.0.65 255.255.255.252
+!
+interface Ethernet0/2
+ description TO_R25_E0/2
+ ip address 10.0.0.70 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:2000:68::26/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+!
+interface Ethernet0/3
+ description TO_R18_E0/3
+ ip address 10.0.0.82 255.255.255.252
+!
+interface Ethernet1/0
+ no ip address
+ shutdown
+!
+interface Ethernet1/1
+ no ip address
+ shutdown
+!
+interface Ethernet1/2
+ no ip address
+ shutdown
+!
+interface Ethernet1/3
+ no ip address
+ shutdown
+!
+router isis TRIADA
+ net 49.0026.0000.0000.0026.00
+ metric-style wide
+ log-adjacency-changes
+ !
+ address-family ipv6
+  multi-topology
+ exit-address-family
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+ip route 10.30.1.0 255.255.255.0 10.0.0.66
+ip route 10.30.1.0 255.255.255.0 10.0.0.69 10
+ip route 10.30.2.0 255.255.255.0 10.0.0.66
+ip route 10.30.2.0 255.255.255.0 10.0.0.69 10
+ip route 10.255.0.25 255.255.255.255 10.0.0.69
+!
+control-plane
+!
+line con 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ login
+ transport input none
+!
+end
